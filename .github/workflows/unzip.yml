@@ -2,8 +2,8 @@ name: Unzip site files
 on:
   push:
     paths:
+      - 'row115-fixed.zip'
       - 'row115-site.zip'
-      - '.github/workflows/unzip.yml'
 permissions:
   contents: write
 jobs:
@@ -14,11 +14,10 @@ jobs:
       - name: Extract ZIP to repo root and remove it
         run: |
           set -e
-          unzip -o row115-site.zip -d .
-          rm row115-site.zip
+          for z in row115-fixed.zip row115-site.zip; do if [ -f "$z" ]; then unzip -o "$z" -d .; rm "$z"; fi; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Extract site files to root"
+          git commit -m "Extract corrected site files to root"
           git push
